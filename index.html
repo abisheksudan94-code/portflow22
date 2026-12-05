@@ -441,7 +441,7 @@ header{
 .heart-btn.liked{color:var(--pink);border-color:var(--pink-light)}
 
 .pic-box{
-  height:185px;
+  height:190px;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -451,18 +451,19 @@ header{
   overflow:hidden;
 }
 .pic-emoji{font-size:4.1rem;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.08))}
-.pic-photo{width:100%;height:100%;object-fit:cover}
+.pic-photo{width:100%;height:100%;object-fit:cover;display:block}
 .shade-pill{
   position:absolute;
   bottom:8px;
   left:10px;
-  background:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.94);
   color:#333;
   font-size:.7rem;
   font-weight:700;
   padding:3px 9px;
   border-radius:99px;
   border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
 }
 
 .card-body{
@@ -677,8 +678,8 @@ footer strong{color:var(--pink)}
 .bag-item:last-child{border-bottom:0;padding-bottom:0}
 .bag-item-info{display:flex;align-items:center;gap:10px}
 .bag-thumb{
-  width:42px;
-  height:42px;
+  width:44px;
+  height:44px;
   border-radius:8px;
   display:grid;
   place-items:center;
@@ -686,6 +687,7 @@ footer strong{color:var(--pink)}
   flex-shrink:0;
   overflow:hidden;
 }
+.bag-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .qty-ctrl{display:flex;align-items:center;gap:6px}
 .qty-ctrl button{
   width:26px;
@@ -785,6 +787,51 @@ footer strong{color:var(--pink)}
 .fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--pink);background:var(--surface)}
 .fld-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
+/* Photo Upload Dropzone & Preview inside Admin */
+.photo-upload-box{
+  border:1.5px dashed var(--pink);
+  background:var(--soft-pink);
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.photo-upload-top{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.photo-prev-box{
+  width:64px;
+  height:64px;
+  border-radius:10px;
+  background:#fff;
+  border:1px solid var(--pink-light);
+  display:grid;
+  place-items:center;
+  font-size:1.8rem;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.photo-prev-box img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.upload-btn-label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--pink);
+  color:#fff;
+  padding:8px 13px;
+  border-radius:7px;
+  font-size:.8rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.upload-btn-label:hover{background:var(--pink-dark)}
+
 .err-msg{color:#d93025;font-size:.84rem;font-weight:600;min-height:1.2em;margin:6px 0}
 .wa-cta{
   width:100%;
@@ -872,6 +919,19 @@ footer strong{color:var(--pink)}
   font-size:.84rem;
 }
 .admin-prod-row:last-child{border-bottom:0}
+.admin-row-left{display:flex;align-items:center;gap:9px}
+.admin-row-thumb{
+  width:38px;
+  height:38px;
+  border-radius:7px;
+  background:var(--soft-pink);
+  display:grid;
+  place-items:center;
+  font-size:1.2rem;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.admin-row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 
 @media(max-width:760px){
   .hdr-top{flex-wrap:wrap;gap:10px}
@@ -880,7 +940,7 @@ footer strong{color:var(--pink)}
   .hero-cards{width:100%;justify-content:space-between}
   .offer-card{flex:1;min-width:0;padding:10px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
-  .pic-box{height:150px}
+  .pic-box{height:155px}
   .card-actions{grid-template-columns:1fr}
 }
 </style>
@@ -1058,7 +1118,7 @@ footer strong{color:var(--pink)}
       <h3>🔒 Owner Sign In</h3>
       <button type="button" class="close-btn" id="closeLoginBtn" aria-label="Close">×</button>
     </div>
-    <p>Only authorized store owner can add products, edit offers, and manage the website.</p>
+    <p>Only authorized store owner can add product photos, edit offers, and manage the website.</p>
     <div class="fld">
       <label for="adminEmail">Owner Email ID</label>
       <input id="adminEmail" type="email" placeholder="Enter your admin email" autocomplete="username">
@@ -1090,7 +1150,7 @@ footer strong{color:var(--pink)}
         <button type="button" class="admin-tab" data-atab="paneExport">Export HTML</button>
       </div>
 
-      <!-- TAB 1: ADD / EDIT PRODUCT -->
+      <!-- TAB 1: ADD / EDIT PRODUCT WITH PHOTO UPLOAD -->
       <div class="admin-pane on" id="paneAdd">
         <div class="d-card">
           <div class="d-card-title">
@@ -1098,6 +1158,22 @@ footer strong{color:var(--pink)}
             <button type="button" class="chip-action" id="resetProdFormBtn" style="margin:0;display:none">Cancel Edit</button>
           </div>
           <input type="hidden" id="editProdId" value="">
+
+          <!-- Product Photo Uploader & Live Preview -->
+          <div class="photo-upload-box">
+            <label style="display:block;font-size:.82rem;font-weight:800;margin-bottom:8px;color:var(--pink)">📸 Product Photo (Gallery Upload or Link)</label>
+            <div class="photo-upload-top">
+              <div class="photo-prev-box" id="photoPreviewBox">💄</div>
+              <div style="flex:1">
+                <label for="pPhotoFile" class="upload-btn-label">📁 Choose Photo</label>
+                <input id="pPhotoFile" type="file" accept="image/*" style="display:none">
+                <button type="button" class="chip-action" id="clearPhotoBtn" style="margin:0 0 0 4px;display:none">Remove</button>
+                <div style="font-size:.74rem;color:var(--mute);margin-top:5px">Upload from phone/PC gallery (auto-compressed) or paste URL below:</div>
+              </div>
+            </div>
+            <input id="pImgUrl" placeholder="Or paste image URL (https://...)" style="margin-top:8px;background:var(--surface)">
+          </div>
+
           <div class="fld">
             <label for="pName">Product Name *</label>
             <input id="pName" placeholder="e.g. Lakme Rose Lip Velvet">
@@ -1143,13 +1219,9 @@ footer strong{color:var(--pink)}
               <input id="pTag" placeholder="e.g. 12 Shades / 30ml">
             </div>
             <div class="fld">
-              <label for="pEmoji">Icon Emoji</label>
+              <label for="pEmoji">Fallback Emoji</label>
               <input id="pEmoji" value="💄" placeholder="💄">
             </div>
-          </div>
-          <div class="fld">
-            <label for="pImgUrl">Product Image URL (Optional — overrides emoji)</label>
-            <input id="pImgUrl" placeholder="https://... (paste direct image link if available)">
           </div>
           <div class="fld">
             <label for="pDesc">Short Description *</label>
@@ -1237,7 +1309,7 @@ footer strong{color:var(--pink)}
         <div class="d-card">
           <div class="d-card-title"><span>Publish Changes Permanently</span></div>
           <p style="font-size:.84rem;color:var(--mute);margin-top:0">
-            Changes you make here save immediately in your browser. To make your new products and offers visible to <b>all customers online</b> on GitHub Pages, click below to download your updated <b>index.html</b> file and replace it in your GitHub repository.
+            All uploaded product photos, new products, and offers save immediately in your browser. To make them visible to <b>all customers online</b> on GitHub Pages, click below to download your updated <b>index.html</b> file and replace it in your GitHub repository.
           </p>
           <button type="button" class="wa-cta" id="downloadUpdatedHtmlBtn">
             ⬇️ Download Updated index.html
@@ -1341,7 +1413,9 @@ function saveState() {
     localStorage.setItem("ac_products_db", JSON.stringify(PRODUCTS));
     localStorage.setItem("ac_nykaa_cart", JSON.stringify(cart));
     localStorage.setItem("ac_nykaa_wish", JSON.stringify(wishlist));
-  } catch(e) {}
+  } catch(e) {
+    alert("Browser storage limit reached! Please export your index.html or use smaller image sizes.");
+  }
 }
 
 function applyShopConfigToDOM() {
@@ -1555,10 +1629,11 @@ function renderBag() {
   } else {
     $("#bagItems").innerHTML = ids.map(id => {
       const p = PRODUCTS.find(x => x.id == id);
+      const thumbHtml = p.img ? `<img src="${p.img}" alt="${p.n}">` : p.e;
       return `
         <div class="bag-item">
           <div class="bag-item-info">
-            <div class="bag-thumb" style="background:${p.bg}">${p.e}</div>
+            <div class="bag-thumb" style="background:${p.bg}">${thumbHtml}</div>
             <div>
               <div style="font-weight:700;font-size:.9rem">${p.n}</div>
               <div style="font-size:.78rem;color:var(--mute)">${inr(p.p)} <span style="text-decoration:line-through">${inr(p.mrp)}</span></div>
@@ -1591,21 +1666,82 @@ function openBagDrawer(scrollToPay = false) {
   }
 }
 
+// ====== PHOTO UPLOAD, COMPRESSION & PREVIEW ======
+function updatePhotoPreview() {
+  const url = $("#pImgUrl").value.trim();
+  const emoji = $("#pEmoji").value.trim() || "💄";
+  const box = $("#photoPreviewBox");
+  const clearBtn = $("#clearPhotoBtn");
+  if (url) {
+    box.innerHTML = `<img src="${url}" alt="Preview" onerror="this.parentElement.textContent='${emoji}'">`;
+    clearBtn.style.display = "inline-block";
+  } else {
+    box.textContent = emoji;
+    clearBtn.style.display = "none";
+  }
+}
+
+function compressAndLoadPhoto(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 480;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      $("#pImgUrl").value = dataUrl;
+      updatePhotoPreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+$("#pPhotoFile").onchange = e => {
+  if (e.target.files && e.target.files[0]) {
+    compressAndLoadPhoto(e.target.files[0]);
+  }
+};
+$("#pImgUrl").oninput = updatePhotoPreview;
+$("#pEmoji").oninput = updatePhotoPreview;
+$("#clearPhotoBtn").onclick = () => {
+  $("#pImgUrl").value = "";
+  $("#pPhotoFile").value = "";
+  updatePhotoPreview();
+};
+
 // ====== ADMIN STUDIO FUNCTIONS ======
 function renderAdminProductList() {
   $("#adminProdCount").textContent = PRODUCTS.length;
-  $("#adminProdList").innerHTML = PRODUCTS.map(p => `
-    <div class="admin-prod-row">
-      <div>
-        <strong>${p.e} ${p.n}</strong><br>
-        <small style="color:var(--mute)">${p.c} • ${inr(p.p)} (MRP ${inr(p.mrp)})</small>
+  $("#adminProdList").innerHTML = PRODUCTS.map(p => {
+    const thumb = p.img ? `<img src="${p.img}" alt="${p.n}">` : p.e;
+    return `
+      <div class="admin-prod-row">
+        <div class="admin-row-left">
+          <div class="admin-row-thumb">${thumb}</div>
+          <div>
+            <strong>${p.n}</strong><br>
+            <small style="color:var(--mute)">${p.c} • ${inr(p.p)} (MRP ${inr(p.mrp)})</small>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="btn-mini-edit" data-editprod="${p.id}">Edit</button>
+          <button type="button" class="btn-mini-del" data-delprod="${p.id}">Del</button>
+        </div>
       </div>
-      <div style="display:flex;gap:5px">
-        <button type="button" class="btn-mini-edit" data-editprod="${p.id}">Edit</button>
-        <button type="button" class="btn-mini-del" data-delprod="${p.id}">Del</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function loadConfigIntoAdminForm() {
@@ -1626,6 +1762,7 @@ function loadConfigIntoAdminForm() {
 function openAdminDrawer() {
   renderAdminProductList();
   loadConfigIntoAdminForm();
+  updatePhotoPreview();
   $("#adminOverlay").classList.add("open");
 }
 
@@ -1639,9 +1776,11 @@ function resetProductForm() {
   $("#pTag").value = "";
   $("#pEmoji").value = "💄";
   $("#pImgUrl").value = "";
+  $("#pPhotoFile").value = "";
   $("#pDesc").value = "";
   $("#pBest").checked = false;
   $("#prodFormErr").textContent = "";
+  updatePhotoPreview();
 }
 
 function startEditingProduct(id) {
@@ -1662,8 +1801,10 @@ function startEditingProduct(id) {
   $("#pTag").value = p.tag;
   $("#pEmoji").value = p.e;
   $("#pImgUrl").value = p.img || "";
+  $("#pPhotoFile").value = "";
   $("#pDesc").value = p.d;
   $("#pBest").checked = !!p.best;
+  updatePhotoPreview();
 }
 
 document.addEventListener("click", e => {
@@ -1831,6 +1972,7 @@ $("#saveProdBtn").onclick = () => {
   saveState();
   resetProductForm();
   renderGrid();
+  renderBag();
   renderAdminProductList();
 };
 
@@ -1858,7 +2000,7 @@ $("#saveSiteCfgBtn").onclick = () => {
   setTimeout(() => { note.style.display = "none"; }, 2200);
 };
 
-// Download Updated Standalone index.html with Baked-In Products & Offers
+// Download Updated Standalone index.html with Baked-In Products, Photos & Offers
 $("#downloadUpdatedHtmlBtn").onclick = () => {
   if (!isOwnerLoggedIn) return;
   let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
